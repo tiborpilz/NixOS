@@ -2,10 +2,10 @@
   description = "NixOS and Home-Manager configurations";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     plasma-manager.url = "github:nix-community/plasma-manager";
@@ -35,9 +35,8 @@
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
 
     determinate-nix.url = "github:DeterminateSystems/nix-src";
-    determinate-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3.16.0";
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3.24.4";
     determinate.inputs.nix.follows = "determinate-nix";
     determinate.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -55,8 +54,6 @@
     deploy-rs.url = "github:serokell/deploy-rs";
     deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
 
-    # rycee's firefox add-on set (the NUR repo's own flake, so the whole of
-    # NUR is not pulled in just for this).
     firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
     firefox-addons.inputs.nixpkgs.follows = "nixpkgs";
   };

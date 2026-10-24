@@ -43,7 +43,7 @@ in
         pinentryPkg =
           if pkgs.stdenv.hostPlatform.isDarwin
           then pkgs.pinentry_mac
-          else pkgs.pinentry-gtk2;
+          else pkgs.pinentry-qt;
         pinentryBin =
           if pkgs.stdenv.hostPlatform.isDarwin
           then "${pinentryPkg}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac"

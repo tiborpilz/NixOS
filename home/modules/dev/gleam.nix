@@ -12,7 +12,7 @@ with mylib;
   };
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
-      erlang_27
+      beam27Packages.erlang
       unstable.gleam
     ];
   };

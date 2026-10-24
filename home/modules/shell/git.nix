@@ -41,8 +41,8 @@ in
       difftastic # nicer git diffs with treesitter
 
       unstable.tuicr # TUI, vim keys, works with git/jj/hg
-      my.difit # serves a GitHub-ish diff UI in the browser
-      my.diffx # same idea, built around the agent loop
+      # my.difit # serves a GitHub-ish diff UI in the browser
+      # my.diffx # same idea, built around the agent loop
 
       act # GH actions at home
       lazygit # for noobs

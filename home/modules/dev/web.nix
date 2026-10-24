@@ -19,7 +19,7 @@ with mylib;
       deno
 
       # Package Managers
-      unstable.pnpm
+      # unstable.pnpm
       yarn
 
       # Linting

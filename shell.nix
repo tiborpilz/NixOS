@@ -1,7 +1,7 @@
 { pkgs ? import <nixpkgs> { } }:
 
 let
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   # Tools the screenshot scenes need. Kitty itself is intentionally NOT here:
   # nixpkgs Mesa 25 doesn't ship a usable software DRI driver, so we let the

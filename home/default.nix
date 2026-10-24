@@ -75,8 +75,8 @@ with mylib;
       pandoc
 
       # PHP & composer
-      php82
-      php82Packages.composer
+      # php82
+      # php82Packages.composer
 
       # Expo development utils
       watchman
