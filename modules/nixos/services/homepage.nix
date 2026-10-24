@@ -35,6 +35,7 @@ let
       { enable = ms.media.immich.enable; name = "Immich"; sub = "immich"; icon = "immich"; description = "Photos"; }
       { enable = ms.media.audiobookshelf.enable; name = "Audiobookshelf"; sub = "audiobookshelf"; icon = "audiobookshelf"; description = "Audiobooks & podcasts"; }
       { enable = ms.media.komga.enable; name = "Komga"; sub = "komga"; icon = "komga"; description = "Comics & manga"; }
+      { enable = ms.media.suwayomi.enable; name = "Suwayomi"; sub = "suwayomi"; icon = "suwayomi"; description = "Manga downloads"; }
       { enable = ms.media.calibre.enable; name = "Calibre-Web"; sub = "calibre-web"; icon = "calibre-web"; description = "E-books"; }
       { enable = ms.media.bookorbit.enable; name = "BookOrbit"; sub = "bookorbit"; icon = "bookorbit"; description = "Reading platform"; }
       { enable = ms.media.grimmory.enable; name = "Grimmory"; sub = "grimmory"; icon = "grimmory"; description = "Book library"; }

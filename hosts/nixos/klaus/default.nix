@@ -467,6 +467,7 @@ with lib;
         pinchflat.enable = true;
 
         komga.enable = true; # comic reader
+        suwayomi.enable = true; # manga chapter downloads, into komga's library
         calibre.enable = true; # book reader
 
         # Reading platform over the existing book and comic trees, mounted
