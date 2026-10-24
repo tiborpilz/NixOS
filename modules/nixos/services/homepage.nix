@@ -87,10 +87,10 @@ let
   nonEmptyGroups = filter (g: head (attrValues g) != [ ]) groups;
 
   allowedHosts = concatStringsSep "," ([
-    "${cfg.subdomain}.${hostname}"
+    "dashboard.${hostname}"
     "localhost:${toString cfg.publicPort}"
     "127.0.0.1:${toString cfg.publicPort}"
-  ] ++ optional (localDomain != null && localDomain != "") "${cfg.subdomain}.${localDomain}");
+  ] ++ optional (localDomain != null && localDomain != "") "dashboard.${localDomain}");
 in
 {
   options.modules.services.homepage = {
