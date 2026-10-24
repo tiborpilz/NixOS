@@ -481,6 +481,10 @@ with lib;
           enable = true;
         };
 
+        # BookLore fork. Shares the book and comic trees read-only like
+        # bookorbit; its own imports land in /data/grimmory/library.
+        grimmory.enable = true;
+
         immich = {
           immich-version = "v3.0.3";
           enable = true;
