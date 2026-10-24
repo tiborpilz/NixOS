@@ -21,7 +21,8 @@ with mylib;
     };
     acl = mkOption {
       type = types.listOf types.str;
-      default = [ "topic readwrite #" ];
+      default = [ "readwrite #" ];
+      description = "Topic ACL entries granted to every user, without the `topic` keyword.";
     };
     # When set, expose a second listener speaking MQTT over WebSockets on
     # this port (browser clients cannot use plain TCP 1883). Also adds a
@@ -48,11 +49,13 @@ with mylib;
       enable = true;
       listeners =
         let
-          users = mapAttrs (_: passwordFile: { inherit passwordFile; }) cfg.users;
+          # Listener-level ACL lines precede the first `user` line in the
+          # generated file, so mosquitto applies them to anonymous clients only.
+          users = mapAttrs (_: passwordFile: { inherit passwordFile; inherit (cfg) acl; }) cfg.users;
         in
         [
           {
-            inherit (cfg) port acl;
+            inherit (cfg) port;
             settings = {
               allow_anonymous = false;
             };
@@ -62,7 +65,6 @@ with mylib;
         ++ optionals (cfg.websocketsPort != null) [
           {
             port = cfg.websocketsPort;
-            inherit (cfg) acl;
             inherit users;
             settings = {
               allow_anonymous = false;
