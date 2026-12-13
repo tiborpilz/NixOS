@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -18,10 +18,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.lidarr = stringAfter [ "var" ] ''
-      mkdir -p ${configDir}
-      mkdir -p ${musicDir}
-    '';
+    systemd.services."lidarr-pod-pod" = ensureDirs pkgs [
+      configDir
+      musicDir
+    ];
 
     virtualisation.quadlet =
       let

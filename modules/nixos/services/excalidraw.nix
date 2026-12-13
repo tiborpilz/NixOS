@@ -23,9 +23,7 @@ with mylib;
     };
   };
   config = lib.mkIf cfg.enable {
-    system.activationScripts.initExcalidraw = stringAfter [ "var" ] ''
-      mkdir -p ${cfg.dataDir}
-    '';
+    systemd.services."podman-excalidraw" = lib.my.ensureDirs pkgs [ cfg.dataDir ];
 
     virtualisation.oci-containers.containers.excalidraw = {
       image = cfg.image;

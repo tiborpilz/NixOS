@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -13,9 +13,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeradarrDir = stringAfter [ "var" ] ''
-      mkdir -p ${radarrConfigDir}
-    '';
+    systemd.services."podman-radarr" = ensureDirs pkgs [ radarrConfigDir ];
 
     virtualisation.oci-containers.containers.radarr = {
       image = "lscr.io/linuxserver/radarr:latest";

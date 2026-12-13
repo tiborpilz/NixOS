@@ -141,11 +141,7 @@ in
       };
     };
 
-    system.activationScripts.soularr = stringAfter [ "var" ] ''
-      mkdir -p ${dataDir}
-    '';
-
-    systemd.services.soularr-config = {
+    systemd.services.soularr-config = recursiveUpdate (ensureDirs pkgs [ dataDir ]) {
       description = "Render Soularr's config.ini with API keys from sops";
       serviceConfig = {
         Type = "oneshot";

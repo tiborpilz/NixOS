@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -24,9 +24,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.initMusicAssistant = stringAfter [ "var" ] ''
-      mkdir -p ${cfg.dataDir}
-    '';
+    systemd.services.music-assistant = ensureDirs pkgs [ cfg.dataDir ];
 
     virtualisation.quadlet.containers.music-assistant.containerConfig = {
       image = cfg.image;

@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -15,9 +15,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.prowlarr = stringAfter [ "var" ] ''
-      mkdir -p ${configDir}
-    '';
+    systemd.services."prowlarr-pod-pod" = ensureDirs pkgs [ configDir ];
 
     virtualisation.quadlet =
       let

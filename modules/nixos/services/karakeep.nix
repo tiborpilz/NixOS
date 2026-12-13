@@ -30,10 +30,10 @@ with mylib;
 
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
-      system.activationScripts.initKarakeep = stringAfter [ "var" ] ''
-        mkdir -p ${cfg.dataDir}/data
-        mkdir -p ${cfg.dataDir}/meilisearch
-      '';
+      systemd.services."karakeep-pod-pod" = lib.my.ensureDirs pkgs [
+        "${cfg.dataDir}/data"
+        "${cfg.dataDir}/meilisearch"
+      ];
 
       virtualisation.quadlet =
         let inherit (config.virtualisation.quadlet) pods; in

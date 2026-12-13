@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -29,10 +29,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.navidrome = stringAfter [ "var" ] ''
-      mkdir -p ${dataDir}
-      mkdir -p ${musicDir}
-    '';
+    systemd.services."navidrome-pod-pod" = ensureDirs pkgs [
+      dataDir
+      musicDir
+    ];
 
     virtualisation.quadlet =
       let

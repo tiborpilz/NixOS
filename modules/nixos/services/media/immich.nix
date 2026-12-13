@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -30,10 +30,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.immich = stringAfter [ "var" ] ''
-      mkdir -p ${dataDir}/upload
-      mkdir -p ${photoDir}
-    '';
+    systemd.services."immich-pod-pod" = ensureDirs pkgs [
+      "${dataDir}/upload"
+      photoDir
+    ];
 
     virtualisation.quadlet =
       let

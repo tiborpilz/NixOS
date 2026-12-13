@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 with lib;
 with lib.my;
@@ -12,10 +12,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeSyncthingDirs = stringAfter [ "var" ] ''
-      mkdir -p {/var/lib,data}/syncthing
-      chown -R syncthing:syncthing {/var/lib,data}/syncthing
-    '';
+    systemd.services.syncthing = ensureDirs pkgs [
+      { path = "/var/lib/syncthing"; user = "syncthing"; group = "syncthing"; }
+      { path = "/data/syncthing"; user = "syncthing"; group = "syncthing"; }
+    ];
 
     services.syncthing = {
       enable = true;

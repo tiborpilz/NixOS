@@ -46,15 +46,12 @@ in
           FLARESOLVERR_URL = "http://host.containers.internal:8191";
         };
       };
-      # Created at container start rather than in an activation script: a
-      # switch can unmount /data while activation runs, and the directories
-      # then land on the root filesystem underneath the mount.
-      unitConfig.RequiresMountsFor = [ cfg.dataDir cfg.downloadDir ];
-      serviceConfig.ExecStartPre = [
-        "${pkgs.coreutils}/bin/mkdir -p ${cfg.dataDir} ${cfg.downloadDir}"
-        "${pkgs.coreutils}/bin/chown ${uid} ${cfg.dataDir} ${cfg.downloadDir}"
-      ];
     };
+
+    systemd.services.suwayomi = ensureDirs pkgs [
+      { path = cfg.dataDir; user = uid; }
+      { path = cfg.downloadDir; user = uid; }
+    ];
 
     modules.services.reverseProxy.proxies.suwayomi = {
       publicPort = cfg.publicPort;

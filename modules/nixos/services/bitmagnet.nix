@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.modules.services.bitmagnet;
@@ -40,9 +40,7 @@ in
 
   config = lib.mkIf cfg.enable {
     # Ensure the data directory exists
-    system.activationScripts.bitmagnet = lib.stringAfter [ "var" ] ''
-      mkdir -p ${cfg.dataDir}
-    '';
+    systemd.services."bitmagnet-pod-pod" = lib.my.ensureDirs pkgs [ cfg.dataDir ];
 
     virtualisation.quadlet =
       let

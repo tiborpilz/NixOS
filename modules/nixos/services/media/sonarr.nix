@@ -13,9 +13,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeSonarrDir = stringAfter [ "var" ] ''
-      mkdir -p ${sonarrConfigDir}
-    '';
+    systemd.services."podman-sonarr" = ensureDirs pkgs [ sonarrConfigDir ];
 
     virtualisation.oci-containers.containers.sonarr = {
       image = "lscr.io/linuxserver/sonarr:latest";

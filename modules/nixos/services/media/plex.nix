@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -17,12 +17,12 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makePlexDir = stringAfter [ "var" ] ''
-      mkdir -p ${plexConfigDir}
-      mkdir -p /data/media/tv
-      mkdir -p /data/media/movies
-      mkdir -p /data/media/anime
-    '';
+    systemd.services."podman-plex" = ensureDirs pkgs [
+      plexConfigDir
+      "/data/media/tv"
+      "/data/media/movies"
+      "/data/media/anime"
+    ];
 
     modules.services.reverseProxy.proxies.plex.publicPort = 32400;
 

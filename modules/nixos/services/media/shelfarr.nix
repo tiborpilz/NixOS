@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -57,11 +57,11 @@ in
 
   config = mkIf cfg.enable (mkMerge [
     {
-      system.activationScripts.makeShelfarrDirs = stringAfter [ "var" ] ''
-        mkdir -p ${cfg.dataDir}
-        mkdir -p ${cfg.ebooksDir}
-        mkdir -p ${cfg.audiobooksDir}
-      '';
+      systemd.services."podman-shelfarr" = ensureDirs pkgs [
+        cfg.dataDir
+        cfg.ebooksDir
+        cfg.audiobooksDir
+      ];
 
       virtualisation.oci-containers.containers.shelfarr = {
         image = cfg.image;

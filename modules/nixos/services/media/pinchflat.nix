@@ -14,10 +14,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.pinchflat = stringAfter [ "var" ] ''
-      mkdir -p ${configDir}
-      mkdir -p ${downloadsDir}
-    '';
+    systemd.services."pinchflat-pod-pod" = ensureDirs pkgs [
+      configDir
+      downloadsDir
+    ];
 
     virtualisation.quadlet =
       let

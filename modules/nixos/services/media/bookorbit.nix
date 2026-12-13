@@ -43,9 +43,12 @@ in
 
   config = mkIf cfg.enable (mkMerge [
     {
-      system.activationScripts.initBookorbit = stringAfter [ "var" ] ''
-        mkdir -p ${cfg.dataDir}/app ${cfg.dataDir}/postgres ${cfg.dataDir}/inbox ${cfg.dataDir}/downloads
-      '';
+      systemd.services."bookorbit-pod-pod" = ensureDirs pkgs [
+        "${cfg.dataDir}/app"
+        "${cfg.dataDir}/postgres"
+        "${cfg.dataDir}/inbox"
+        "${cfg.dataDir}/downloads"
+      ];
 
       virtualisation.quadlet =
         let inherit (config.virtualisation.quadlet) pods; in

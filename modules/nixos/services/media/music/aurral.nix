@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -33,10 +33,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.aurral = stringAfter [ "var" ] ''
-      mkdir -p ${configDir}
-      mkdir -p ${downloadsDir}
-    '';
+    systemd.services.aurral = ensureDirs pkgs [
+      configDir
+      downloadsDir
+    ];
 
     virtualisation.quadlet.containers.aurral = {
       containerConfig = {

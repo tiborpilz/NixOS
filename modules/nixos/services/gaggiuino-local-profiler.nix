@@ -35,9 +35,7 @@ with mylib;
     };
   };
   config = lib.mkIf cfg.enable {
-    system.activationScripts.initGaggiuinoLocalProfiler = stringAfter [ "var" ] ''
-      mkdir -p ${cfg.dataDir}
-    '';
+    systemd.services."podman-gaggiuino-local-profiler" = lib.my.ensureDirs pkgs [ cfg.dataDir ];
 
     virtualisation.oci-containers.containers.gaggiuino-local-profiler = {
       image = cfg.image;

@@ -30,10 +30,10 @@ with mylib;
   };
 
   config = lib.mkIf cfg.enable {
-    system.activationScripts.initFrigate = stringAfter [ "var" ] ''
-      mkdir -p ${cfg.configDir}/config
-      mkdir -p ${cfg.dataDir}
-    '';
+    systemd.services."frigate-pod-pod" = lib.my.ensureDirs pkgs [
+      "${cfg.configDir}/config"
+      cfg.dataDir
+    ];
 
     virtualisation.quadlet =
       let inherit (config.virtualisation.quadlet) pods; in

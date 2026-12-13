@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -79,12 +79,12 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.slskd = stringAfter [ "var" ] ''
-      mkdir -p ${appDir}
-      mkdir -p ${gluetunDir}
-      mkdir -p ${downloadsDir}/complete
-      mkdir -p ${downloadsDir}/incomplete
-    '';
+    systemd.services."slskd-pod-pod" = ensureDirs pkgs [
+      appDir
+      gluetunDir
+      "${downloadsDir}/complete"
+      "${downloadsDir}/incomplete"
+    ];
 
     virtualisation.quadlet =
       let

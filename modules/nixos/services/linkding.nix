@@ -19,9 +19,7 @@ with mylib;
     };
   };
   config = lib.mkIf cfg.enable {
-    system.activationScripts.initLinkDing = stringAfter [ "var" ] ''
-      mkdir -p ${cfg.dataDir}/data
-    '';
+    systemd.services."podman-linkding" = lib.my.ensureDirs pkgs [ "${cfg.dataDir}/data" ];
 
     virtualisation.oci-containers.containers.linkding = {
       image = "sissbruecker/linkding:latest";

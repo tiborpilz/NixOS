@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -13,9 +13,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makejackettDir = stringAfter [ "var" ] ''
-      mkdir -p ${jackettConfigDir}
-    '';
+    systemd.services."podman-jackett" = ensureDirs pkgs [ jackettConfigDir ];
 
     virtualisation.oci-containers.containers.jackett = {
       image = "lscr.io/linuxserver/jackett:latest";

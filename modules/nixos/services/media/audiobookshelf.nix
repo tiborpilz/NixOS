@@ -14,12 +14,12 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeAudiobookshelfDir = stringAfter [ "var" ] ''
-      mkdir -p ${audiobookshelfConfigDir}
-      mkdir -p ${mediaDir}/audiobooks
-      mkdir -p ${mediaDir}/podcasts
-      mkdir -p ${mediaDir}/metadata
-    '';
+    systemd.services."podman-audiobookshelf" = ensureDirs pkgs [
+      audiobookshelfConfigDir
+      "${mediaDir}/audiobooks"
+      "${mediaDir}/podcasts"
+      "${mediaDir}/metadata"
+    ];
 
     virtualisation.oci-containers.containers.audiobookshelf = {
       image = "ghcr.io/advplyr/audiobookshelf:2.33.1";

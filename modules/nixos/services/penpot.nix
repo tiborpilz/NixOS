@@ -52,10 +52,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.initPenpot = stringAfter [ "var" ] ''
-      mkdir -p ${penpotDbDir}
-      mkdir -p ${penpotAssetsDir}
-    '';
+    systemd.services."${podName}-pod" = ensureDirs pkgs [
+      penpotDbDir
+      penpotAssetsDir
+    ];
     virtualisation.quadlet = 
     let
       inherit (config.virtualisation.quadlet) network pods;

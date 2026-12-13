@@ -13,9 +13,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makereadarrDir = stringAfter [ "var" ] ''
-      mkdir -p ${readarrConfigDir}
-    '';
+    systemd.services."podman-readarr" = ensureDirs pkgs [ readarrConfigDir ];
 
     virtualisation.oci-containers.containers.readarr = {
       image = "docker.io/linuxserver/readarr:0.4.8-nightly";

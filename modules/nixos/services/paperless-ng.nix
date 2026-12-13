@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 let
@@ -34,10 +34,12 @@ in
 
   config = mkIf cfg.enable (mkMerge [
     {
-      system.activationScripts.makePaperlessDir = stringAfter [ "var" ] ''
-        mkdir -p /var/lib/paperless/data
-        mkdir -p /data/media/paperless/{consume,export,media}
-        '';
+      systemd.services."paperless-ngx-pod-pod" = ensureDirs pkgs [
+        "/var/lib/paperless/data"
+        "/data/media/paperless/consume"
+        "/data/media/paperless/export"
+        "/data/media/paperless/media"
+      ];
 
       virtualisation.quadlet =
         let

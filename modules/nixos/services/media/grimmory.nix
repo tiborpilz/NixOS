@@ -8,11 +8,6 @@ let
   db_user = "grimmory";
   db_password = "grimmory";
   db_db = "grimmory";
-
-  # Created at container start rather than in an activation script: a switch
-  # can unmount /data while activation runs, and the directories then land on
-  # the root filesystem underneath the mount.
-  mkDirs = dirs: "${pkgs.coreutils}/bin/mkdir -p ${concatStringsSep " " dirs}";
 in
 {
   options.modules.services.media.grimmory = {
@@ -35,6 +30,13 @@ in
   };
 
   config = mkIf cfg.enable {
+    systemd.services.grimmory-pod-pod = ensureDirs pkgs [
+      "${cfg.dataDir}/app"
+      "${cfg.dataDir}/mariadb"
+      "${cfg.dataDir}/library"
+      "${cfg.dataDir}/bookdrop"
+    ];
+
     virtualisation.quadlet =
       let inherit (config.virtualisation.quadlet) pods; in
       {
@@ -59,8 +61,6 @@ in
             notify = "healthy";
             pod = pods.grimmory-pod.ref;
           };
-          unitConfig.RequiresMountsFor = [ cfg.dataDir ];
-          serviceConfig.ExecStartPre = mkDirs [ "${cfg.dataDir}/mariadb" ];
         };
 
         containers.grimmory = {
@@ -85,13 +85,7 @@ in
           unitConfig = {
             Requires = [ "grimmory-db.service" ];
             After = [ "grimmory-db.service" ];
-            RequiresMountsFor = [ cfg.dataDir ] ++ attrValues cfg.libraries;
           };
-          serviceConfig.ExecStartPre = mkDirs [
-            "${cfg.dataDir}/app"
-            "${cfg.dataDir}/library"
-            "${cfg.dataDir}/bookdrop"
-          ];
         };
 
         pods.grimmory-pod.podConfig = {

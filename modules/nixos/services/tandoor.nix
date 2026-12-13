@@ -35,9 +35,10 @@ in
 
   config = mkIf cfg.enable (mkMerge [
     {
-      system.activationScripts.makeTandoorDir = stringAfter [ "var" ] ''
-        mkdir -p /var/lib/tandoor/{staticfiles,mediafiles}
-      '';
+      systemd.services."tandoor-pod-pod" = ensureDirs pkgs [
+        "/var/lib/tandoor/staticfiles"
+        "/var/lib/tandoor/mediafiles"
+      ];
 
       system.activationScripts.backupTandoor = stringAfter [ "var" ] ''
         if ${pkgs.podman}/bin/podman volume exists tandoor-pgdata; then

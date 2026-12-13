@@ -26,9 +26,7 @@ with mylib;
   };
 
   config = lib.mkIf cfg.enable {
-    system.activationScripts.initLinkwarden = stringAfter [ "var" ] ''
-      mkdir -p ${cfg.dataDir}/data
-    '';
+    systemd.services."linkwarden-pod-pod" = lib.my.ensureDirs pkgs [ "${cfg.dataDir}/data" ];
 
     virtualisation.quadlet =
       let inherit (config.virtualisation.quadlet) network pods; in

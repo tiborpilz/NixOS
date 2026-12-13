@@ -40,11 +40,11 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.createDelugeDirs = stringAfter [ "var" ] ''
-      mkdir -p ${delugeConfigDir}
-      mkdir -p ${delugeDataDir}
-      mkdir -p ${gluetunDataDir}
-    '';
+    systemd.services."podman-deluge-vpn" = ensureDirs pkgs [ gluetunDataDir ];
+    systemd.services."podman-deluge" = ensureDirs pkgs [
+      delugeConfigDir
+      delugeDataDir
+    ];
 
     # VPN sidecar.
     virtualisation.oci-containers.containers.deluge-vpn = {

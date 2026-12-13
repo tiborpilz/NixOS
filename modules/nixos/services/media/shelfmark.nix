@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -45,10 +45,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeShelfmarkDirs = stringAfter [ "var" ] ''
-      mkdir -p ${configDir}
-      mkdir -p ${cfg.booksDir}
-    '';
+    systemd.services."podman-shelfmark" = ensureDirs pkgs [
+      configDir
+      cfg.booksDir
+    ];
 
     virtualisation.oci-containers.containers.shelfmark = {
       image = cfg.image;

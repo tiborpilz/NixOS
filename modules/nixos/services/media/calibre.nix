@@ -17,11 +17,14 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeCalibreDir = stringAfter [ "var" ] ''
-      mkdir -p ${calibreConfigDir}
-      mkdir -p ${calibreWebConfigDir}
-      mkdir -p ${mediaDir}/books
-    '';
+    systemd.services."podman-calibre" = ensureDirs pkgs [
+      calibreConfigDir
+      "${mediaDir}/books"
+    ];
+    systemd.services."podman-calibre-web" = ensureDirs pkgs [
+      calibreWebConfigDir
+      "${mediaDir}/books"
+    ];
 
     virtualisation.oci-containers.containers.calibre = {
       image = "lscr.io/linuxserver/calibre:latest";

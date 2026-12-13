@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 with lib;
 with lib.my;
 
@@ -40,10 +40,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeMonitoringDirs = ''
-      mkdir -p ${cfg.influxdbDatadir}
-      mkdir -p ${cfg.unifiPollerWebDir}
-    '';
+    systemd.services."podman-unifipoller" = ensureDirs pkgs [ cfg.unifiPollerWebDir ];
 
     services.grafana = {
       enable = true;

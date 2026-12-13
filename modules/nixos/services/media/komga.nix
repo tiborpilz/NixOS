@@ -14,9 +14,10 @@ in
   };
 
   config = mkIf cfg.enable {
-    system.activationScripts.makeKomgaDirs = stringAfter [ "var" ] ''
-      mkdir -p ${configDir} ${dataDir}
-    '';
+    systemd.services."podman-komga" = ensureDirs pkgs [
+      configDir
+      dataDir
+    ];
 
     virtualisation.oci-containers.containers.komga = {
       image = "gotson/komga:latest";
