@@ -372,7 +372,7 @@ with lib;
 
       # Fully-local voice assistant compute (Whisper/Piper/openWakeWord/Ollama).
       # Home Assistant orchestrates these from 192.168.1.175 over the LAN.
-      voice.enable = true;
+      voice.enable = false;
 
       linkwarden = {
         enable = true;
