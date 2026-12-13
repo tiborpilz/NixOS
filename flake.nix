@@ -34,12 +34,6 @@
 
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
 
-    determinate-nix.url = "github:DeterminateSystems/nix-src";
-
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3.24.4";
-    determinate.inputs.nix.follows = "determinate-nix";
-    determinate.inputs.nixpkgs.follows = "nixpkgs";
-
     claude-code.url = "github:sadjow/claude-code-nix";
     codex-cli.url = "github:sadjow/codex-cli-nix";
 
@@ -66,7 +60,6 @@
     , sops-nix
     , flake-utils-plus
     , quadlet-nix
-    , determinate
     , ...
     } @ inputs:
     let
@@ -109,7 +102,6 @@
           modules = [
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-            determinate.nixosModules.default
             quadlet-nix.nixosModules.quadlet
             inputs.disko.nixosModules.disko
           ] ++ lib.my.mapModulesRec' (toString ./modules/shared) import;
