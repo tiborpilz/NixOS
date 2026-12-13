@@ -12,6 +12,8 @@ help:
 deploy server mode="switch":
   #!/usr/bin/env bash
   set -euo pipefail
+  # nom aborts on activity types it doesn't know; Determinate Nix adds its own
+  # (5-digit) types for things like file-transfer attempts.
   name="{{server}}"
   var="$(printf '%s' "${name//./_}" | tr '[:lower:]-' '[:upper:]_')"
   addr="${!var:?$var is not set in servers.env}"
@@ -22,16 +24,24 @@ deploy server mode="switch":
     --flake ".#${name%%.*}" \
     --target-host "root@$addr" \
     --build-host "root@$addr" \
-    --fast
+    --fast \
+    --log-format internal-json \
+    |& grep --line-buffered -vE '^@nix .*"type":[0-9]{5,}[,}]' \
+    | nix run nixpkgs#nix-output-monitor -- --json
 
 # Deploy, building locally and pushing the closure (for slow targets)
 deploy-push server address="" mode="switch":
+  #!/usr/bin/env bash
+  set -euo pipefail
   NIX_SSHOPTS="-i ~/.ssh/id" \
   nix run nixpkgs#nixos-rebuild -- \
     {{ if mode == "dry" { "dry-run"} else if mode == "switch" { "switch" } else { error("Unknown Mode") } }} \
     --flake .#{{server}} \
     --target-host root@{{ if address == "" { env_var(uppercase(server)) } else { address } }} \
-    --fast
+    --fast \
+    --log-format internal-json \
+    |& grep --line-buffered -vE '^@nix .*"type":[0-9]{5,}[,}]' \
+    | nix run nixpkgs#nix-output-monitor -- --json
 
 # Deploy a host with deploy-rs (SSH transport from ~/.ssh/config)
 deploy-rs node="klaus" *ARGS:
