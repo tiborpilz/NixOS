@@ -179,7 +179,7 @@ with mylib;
     modules.dev.rust.enable = true;
     modules.dev.web.enable = true;
     modules.dev.jsonnet.enable = true;
-    modules.dev.dhall.enable = true;
+    modules.dev.dhall.enable = false;
     modules.dev.cloud.enable = true; modules.dev.nix.enable = true;
     modules.dev.gleam.enable = true;
     modules.dev.lua.enable = true;

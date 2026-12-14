@@ -91,6 +91,10 @@ in
             "base" = "closest_bookmark(@)";
           };
 
+          # `jj bookmark advance` moves bookmarks to the last real commit rather than
+          # the empty working copy.
+          revsets.bookmark-advance-to = "closest_pushable(@)";
+
           aliases = {
             base = [ "log" "-r" "base" ];
             stack = [ "log" "-r" "base::@" ];
