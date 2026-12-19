@@ -91,6 +91,7 @@ in
             Plugins.slideEnabled = false; # no desktop-slide animation
           };
           kwalletrc.Wallet."First Use" = false;
+          baloofilerc."Basic Settings".Indexing-Enabled = false;
         };
 
         panels = [
