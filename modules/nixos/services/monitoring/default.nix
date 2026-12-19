@@ -17,14 +17,6 @@ in
       type = types.int;
       default = 9654;
     };
-    influxdbPort   = mkOption {
-        type = types.int;
-        default = 8086;
-    };
-    influxdbDatadir = mkOption {
-        type = types.str;
-        default = "/var/lib/influxdb";
-    };
     unifiWebPort = mkOption {
         type = types.int;
         default = 9226;
@@ -116,15 +108,7 @@ in
 
         UP_PROMETHEUS_DISABLE = "false";
 
-        # TODO InfluxDB is not working properly
         UP_INFLUXDB_DISABLE = "true";
-        UP_INFLUXDB_URL = "http://192.168.1.51:${toString cfg.influxdbPort}";
-        UP_INFLUXDB_DB = "unpoller";
-        UP_INFLUXDB_USER = "unifipoller";
-        UP_INFLUXDB_PASS = "unifipoller";
-        UP_INFLUXDB_ORG = "unpoller";
-        UP_INFLUXDB_BUCKET = "unpoller";
-        UP_INFLUXDB_INTERVAL = "20s";
 
         UP_POLLER_DEBUG = "true";
         UP_POLLER_QUIET = "false";
@@ -137,37 +121,6 @@ in
       ];
       volumes = [ "${cfg.unifiPollerWebDir}:/usr/local/lib/unpoller/web" ];
     };
-
-    virtualisation.quadlet =
-      let
-        inherit (config.virtualisation.quadlet) network pods;
-      in
-      {
-        containers = {
-          monitoring-influxdb.containerConfig = {
-            image = "docker.io/influxdb:1.8.7";
-            volumes = [ "monitoring-influxdb:/var/lib/influxdb" ];
-            pod = pods.monitoring-pod.ref;
-
-            environments = {
-              INFLUXDB_DB = "unpoller";
-              INFLUXDB_HTTP_AUTH_ENABLED = "false";
-
-              DOCKER_INFLUXDB_INIT_MODE = "setup";
-              DOCKER_INFLUXDB_INIT_USERNAME = "unifipoller";
-              DOCKER_INFLUXDB_INIT_PASSWORD = "unifipoller";
-              DOCKER_INFLUXDB_INIT_ORG = "unpoller";
-              DOCKER_INFLUXDB_INIT_BUCKET = "unpoller";
-              DOCKER_INFLUXDB_INIT_ADMIN_TOKEN = "unpoller";
-            };
-          };
-        };
-
-        pods.monitoring-pod.podConfig = {
-          publishPorts = [ "${toString cfg.influxdbPort}:8086" ];
-        };
-      };
-
 
     services.prometheus = {
       enable = true;
@@ -188,29 +141,6 @@ in
         }
       ];
     };
-
-    # services.zabbixAgent.enable = true;
-    # services.zabbixAgent.server = "localhost";
-    #
-    # services.zabbixServer.enable = true;
-    # services.zabbixWeb = {
-    #   enable = true;
-    #   virtualHost = {
-    #     hostName = "zabbix.localhost";
-    #     adminAddr = "webmaster@localhost";
-    #   };
-    # };
-    #
-    # services.loki = {
-    #   enable = false;
-    #
-    #   configuration = {
-    #     auth_enabled = false;
-    #     server = {
-    #       http_listen_port = 3100;
-    #     };
-    #   };
-    # };
 
     modules.services.reverseProxy.proxies.grafana = {
       publicPort = cfg.grafanaPort;

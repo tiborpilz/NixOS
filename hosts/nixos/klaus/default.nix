@@ -84,10 +84,6 @@ with lib;
       owner = "prometheus";
     };
 
-    sops.secrets.nextcloud_admin_pass = mkIf config.modules.services.nextcloud.enable {
-      owner = "nextcloud";
-    };
-
     sops.secrets.nixAccessTokens = {
       sopsFile = ./secrets/secrets.yaml;
       mode = "0400";
@@ -147,27 +143,6 @@ with lib;
 
     boot.tmp.useTmpfs = false;
 
-
-    systemd.services.refresh-flake = {
-      description = "Update the remote flake used for system configuration";
-      wantedBy = [ "multi-user.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = "${pkgs.nixVersions.stable}/bin/nix flake prefetch github:tiborpilz/nixos --refresh";
-      };
-    };
-
-    # systemd.services.nixos-upgrade.wants = [ "refresh-flake.service" ];
-
-    # system.autoUpgrade = {
-    #   enable = true;
-    #   flake = "github:tiborpilz/nixos";
-    #   flags = [
-    #     "-L"
-    #   ];
-    #   dates = "02:00";
-    #   "randomizedDelaySec" = "45min";
-    # };
 
     powerManagement.enable = true;
     powerManagement.cpuFreqGovernor = "powersave";
@@ -387,7 +362,6 @@ with lib;
       paperless.enable = true;
       firefly-iii.enable = true;
       monitoring.enable = true;
-      monitoring.netdata.enable = false;
       linkding.enable = true;
       excalidraw.enable = true;
       authentik.enable = true;
@@ -408,12 +382,6 @@ with lib;
         displayName = "Tandoor";
         redirectUris = [
           "https://tandoor.tiborpilz.xyz/accounts/oidc/authentik/login/callback/"
-        ];
-      };
-      authentik.applications.sonarqube = {
-        displayName = "SonarQube";
-        redirectUris = [
-          "https://sonarqube.tiborpilz.xyz/oauth2/callback/oidc"
         ];
       };
       authentik.applications.grafana = {
@@ -442,13 +410,6 @@ with lib;
       };
       # Grants Grafana org Admin via role_attribute_path in the monitoring module.
       authentik.groups."Grafana Admins".members = [ "Tibor" ];
-
-      nextcloud = {
-        enable = false;
-        adminpassFile = config.sops.secrets.nextcloud_admin_pass.path;
-        dataDir = "/data/nextcloud";
-        # home = "/nextcloud";
-      };
 
       media = {
         deluge = {
@@ -550,15 +511,6 @@ with lib;
       envFile = config.sops.secrets.woodpeckerEnv.path;
     };
 
-    modules.services.sonarqube.enable = false;
-
-    modules.services.gitea-sonarqube-bot = {
-      enable = false;
-      # Add per-repo entries here as projects come online in SonarQube
-      # AND you've registered the corresponding webhook in Forgejo.
-      projects = [ ];
-    };
-
     # Espresso shot profiler for the Gaggiuino machine (podman container).
     modules.services.gaggiuino-local-profiler = {
       enable = true;
@@ -586,12 +538,6 @@ with lib;
       sshDomain = "git.tiborpilz.xyz";
     };
 
-    services.k3s.enable = false;
-    services.k3s.role = "server";
-    services.k3s.extraFlags = [ ]; # None for now
-
-    services.radicle.enable = false;
-
     services.vikunja = {
       enable = true;
       port = 3456; # Default, but let's be explicit
@@ -603,21 +549,5 @@ with lib;
       publicPort = 3456;
       auth = false;
     };
-
-    # sops.secrets.storagebox_nextcloud_smb_secrets = {
-    #   sopsFile = ./secrets/secrets.yaml;
-    #   path = "/etc/nixos/smb-secrets-storagebox-nextcloud";
-    # };
-
-    # Usually, filesystems should be part of the hardware configuration. But since
-    # this is a remote storage box, it's more bound to the config than the hardware.
-    # fileSystems."/nextcloud" = {
-    #   device = "//u304118.your-storagebox.de/u304118-sub1";
-    #   fsType = "cifs";
-    #   options = let
-    #     automount_opts = "x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=5s,x-systemd.mount-timeout=5s";
-    #   in ["${automount_opts},credentials=/etc/nixos/smb-secrets-storagebox-nextcloud,uid=nextcloud,gid=nextcloud"];
-    # };
-
   };
 }

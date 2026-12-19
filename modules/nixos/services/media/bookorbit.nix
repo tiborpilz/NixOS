@@ -88,7 +88,7 @@ in
               POSTGRES_DB = db_db;
               APP_URL = appUrl;
               TZ = "Europe/Berlin";
-              # The shared media trees are root-owned, as with calibre and readarr.
+              # The shared media trees are root-owned, as with calibre.
               PUID = "0";
               PGID = "0";
               LIBRARY_BROWSE_ROOT = "/books";
