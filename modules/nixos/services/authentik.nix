@@ -288,10 +288,10 @@ with mylib;
             sleep 5
           done
 
-          ${lib.concatMapStringsSep "\n" (f: ''
-            podman exec authentik-worker ak apply_blueprint /blueprints/nixos/${f} \
-              || echo "failed to apply ${f}" >&2
-          '') blueprintFiles}
+          # One invocation: every `ak` call bootstraps authentik, ~20s each.
+          podman exec authentik-worker ak apply_blueprint \
+            ${lib.concatMapStringsSep " " (f: "/blueprints/nixos/${f}") blueprintFiles} \
+            || echo "failed to apply one or more blueprints" >&2
         '';
       };
     })
