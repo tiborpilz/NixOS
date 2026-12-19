@@ -50,7 +50,7 @@ in
             key = "~/.ssh/id.pub";
             backends.ssh.allowed-signers = "~/.ssh/allowed_signers";
           };
-          git.sign-on-push = true;
+          revsets.git-sign-on-push = "~signed() & mine()";
 
           ui = {
             diff-editor = [ "nvim" "-c" "DiffEditor $left $right $output" ];
