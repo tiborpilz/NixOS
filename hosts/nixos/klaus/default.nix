@@ -38,15 +38,14 @@ with lib;
       sopsFile = ./secrets/secrets.yaml;
     };
 
-    # Gluetun-only env file: it must NOT see the legacy PASSWORD variable from
-    # the deluge secret, which gluetun treats as an alias for OPENVPN_PASSWORD.
+    # PIA credentials for deluge's VPN container.
     sops.secrets.gluetun = {
       sopsFile = ./secrets/secrets.yaml;
     };
 
     # Second PIA tunnel, independent of deluge's: PIA forwards exactly one port
     # per connection, and Soulseek and BitTorrent both want one. Also carries
-    # HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE, which deluge's gluetun must not see.
+    # HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE for its gluetun.
     sops.secrets.gluetunSlskd = {
       sopsFile = ./secrets/secrets.yaml;
     };
