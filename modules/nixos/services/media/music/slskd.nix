@@ -105,6 +105,8 @@ in
               SERVER_REGIONS = cfg.serverRegions;
               # PIA serves port 8080 with its 4096-bit CA, which only this preset trusts.
               PRIVATE_INTERNET_ACCESS_OPENVPN_ENCRYPTION_PRESET = "strong";
+              # The preset only offers AES-CBC, which PIA's servers reject.
+              OPENVPN_CIPHERS = "aes-256-gcm";
               # PIA's current servers mostly ignore gluetun's default port, 1198.
               OPENVPN_ENDPOINT_PORT = "8080";
               UPDATER_PERIOD = "24h";
