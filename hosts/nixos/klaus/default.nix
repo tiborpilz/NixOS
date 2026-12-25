@@ -418,7 +418,10 @@ with lib;
         };
         sonarr.enable = true; # search & download tv shows
         radarr.enable = true; # search & download movies
-        shelfmark.enable = true; # search & download books
+        shelfmark = {
+          enable = true; # search & download books
+          booksDir = config.modules.services.media.calibre.ingestDir;
+        };
         shelfarr = {
           enable = true; # book requests & automated acquisition
           proxyAuth = true;

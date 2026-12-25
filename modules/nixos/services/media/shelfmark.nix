@@ -19,23 +19,13 @@ in
 
     image = mkOption {
       type = types.str;
-      default = "ghcr.io/calibrain/shelfmark:v1.3.15";
+      default = "ghcr.io/calibrain/shelfmark:v1.8.0";
     };
 
     booksDir = mkOption {
       type = types.str;
       default = "/data/shelfmark/books";
       description = "Book download location";
-    };
-
-    mirrors = mkOption {
-      type = types.listOf types.str;
-      default = [
-        "https://annas-archive.gl"
-        "https://annas-archive.gd"
-        "https://annas-archive.pk"
-      ];
-      description = "Anna's Archive mirror URLs";
     };
 
     flaresolverrUrl = mkOption {
@@ -67,12 +57,11 @@ in
         AUTH_METHOD = "none";
         SEARCH_MODE = "universal";
         INGEST_DIR = "/books";
-        DIRECT_DOWNLOAD_ENABLED = "true";
+        DIRECT_DOWNLOAD_ENABLED = "false";
+        LIBGEN_SEARCH_ENABLED = "true";
         USE_CF_BYPASS = "true";
         USING_EXTERNAL_BYPASSER = boolToString useExternalBypasser;
-        AA_BASE_URL = "auto";
-        AA_MIRROR_URLS = concatStringsSep "," cfg.mirrors;
-        LIBGEN_MIRROR_URLS = "https://libgen.vg,https://libgen.la,https://libgen.bz,https://libgen.gl,https://libgen.li";
+        LIBGEN_MIRROR_URLS = "https://libgen.la,https://libgen.bz,https://libgen.gl,https://libgen.li";
       } // optionalAttrs useExternalBypasser {
         EXT_BYPASSER_URL = cfg.flaresolverrUrl;
         EXT_BYPASSER_PATH = "/v1";
