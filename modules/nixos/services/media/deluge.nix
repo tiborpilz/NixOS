@@ -62,7 +62,11 @@ in
         "VPN_SERVICE_PROVIDER" = "private internet access";
         "VPN_TYPE" = "openvpn"; # gluetun's PIA support is openvpn-only
         "SERVER_REGIONS" = cfg.serverRegions;
-        "PRIVATE_INTERNET_ACCESS_OPENVPN_ENCRYPTION_PRESET" = "normal";
+        # PIA serves port 8080 with its 4096-bit CA, which only this preset trusts.
+        "PRIVATE_INTERNET_ACCESS_OPENVPN_ENCRYPTION_PRESET" = "strong";
+        # PIA's current servers mostly ignore gluetun's default port, 1198.
+        "OPENVPN_ENDPOINT_PORT" = "8080";
+        "UPDATER_PERIOD" = "24h";
         "VPN_PORT_FORWARDING" = "on";
         "PORT_FORWARD_ONLY" = "true";
         # Written to ${gluetunDataDir}/forwarded_port on the host; deluge's
