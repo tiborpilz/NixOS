@@ -20,7 +20,7 @@ let
         else "${spec.icon}.png";
       description = spec.description;
     } // optionalAttrs cfg.siteMonitors {
-      siteMonitor = url spec.sub;
+      siteMonitor = "http://${spec.sub}.${hostname}";
     };
   };
 
