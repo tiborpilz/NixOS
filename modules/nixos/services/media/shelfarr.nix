@@ -7,6 +7,72 @@ let
   authHost = "auth.${config.modules.services.reverseProxy.hostname}";
   oidcEnabled = config.modules.services.authentik.applications ? shelfarr;
   oidcIssuer = "https://${authHost}/application/o/shelfarr/";
+
+  media = config.modules.services.media;
+  hostUrl = port: "http://host.containers.internal:${toString port}";
+  # Deluge sees cfg.downloadsDir at this same path, so the paths it reports
+  # resolve inside Shelfarr without a remote path mapping.
+  downloadsMount = "/data";
+  jackettServerConfig = "/var/lib/jackett/config/Jackett/ServerConfig.json";
+
+  # Settings and download clients live in Shelfarr's database, and apart from
+  # OIDC none of them are SHELFARR_SETTING_* overridable, so they are written
+  # through the app's own models on every start. UI edits to these are
+  # overwritten on the next restart.
+  provisionEnv = optionalAttrs media.jackett.enable {
+    JACKETT_URL = hostUrl 9117;
+  } // optionalAttrs media.flaresolverr.enable {
+    FLARESOLVERR_URL = hostUrl 8191;
+  } // optionalAttrs media.deluge.enable {
+    DELUGE_URL = hostUrl 8112;
+    DELUGE_PASSWORD = media.deluge.delugePassword;
+  };
+  provisionEnvNames = attrNames provisionEnv
+    ++ optional media.jackett.enable "JACKETT_API_KEY"
+    ++ optionals (cfg.sourcesEnvFile != null) [
+      "ANNA_ARCHIVE_API_KEY"
+      "ZLIBRARY_EMAIL"
+      "ZLIBRARY_PASSWORD"
+    ];
+
+  provisionScript = pkgs.writeText "shelfarr-provision.rb" ''
+    settings = {}
+    if ENV["JACKETT_URL"]
+      settings[:indexer_provider] = "jackett"
+      settings[:jackett_url] = ENV["JACKETT_URL"]
+      settings[:jackett_api_key] = ENV.fetch("JACKETT_API_KEY")
+    end
+    settings[:download_local_path] = "${downloadsMount}"
+    settings[:ebook_path_template] = ""
+    settings[:flaresolverr_url] = ENV["FLARESOLVERR_URL"] if ENV["FLARESOLVERR_URL"]
+
+    if (key = ENV["ANNA_ARCHIVE_API_KEY"].presence)
+      settings[:anna_archive_enabled] = true
+      settings[:anna_archive_api_key] = key
+    end
+
+    email = ENV["ZLIBRARY_EMAIL"].presence
+    password = ENV["ZLIBRARY_PASSWORD"].presence
+    if email && password
+      settings[:zlibrary_enabled] = true
+      settings[:zlibrary_email] = email
+      settings[:zlibrary_password] = password
+    end
+
+    settings.each do |key, value|
+      SettingsService.set(key, value) unless SettingsService.get(key) == value
+    end
+
+    if ENV["DELUGE_URL"]
+      DownloadClient.find_or_initialize_by(name: "Deluge").update!(
+        client_type: "deluge",
+        url: ENV["DELUGE_URL"],
+        password: ENV.fetch("DELUGE_PASSWORD"),
+        category: "shelfarr",
+        enabled: true
+      )
+    end
+  '';
 in
 {
   options.modules.services.media.shelfarr = {
@@ -26,7 +92,7 @@ in
 
     image = mkOption {
       type = types.str;
-      default = "ghcr.io/pedro-revez-silva/shelfarr:2026.08.31.1";
+      default = "ghcr.io/pedro-revez-silva/shelfarr:2026.12.14.1";
       description = "Pinned Shelfarr container image";
     };
 
@@ -46,6 +112,16 @@ in
       type = types.str;
       default = "/data/shelfarr/audiobooks";
       description = "Host-side staging directory for acquired audiobooks";
+    };
+
+    sourcesEnvFile = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = ''
+        Environment file with direct download source credentials:
+        ANNA_ARCHIVE_API_KEY (Anna's Archive member key), ZLIBRARY_EMAIL and
+        ZLIBRARY_PASSWORD. A source is enabled when its variables are set.
+      '';
     };
 
     downloadsDir = mkOption {
@@ -70,10 +146,7 @@ in
           "${cfg.dataDir}:/rails/storage"
           "${cfg.ebooksDir}:/ebooks"
           "${cfg.audiobooksDir}:/audiobooks"
-          # Deluge sees this same host directory as /data. Matching container
-          # paths lets Shelfarr process completed downloads without a remote
-          # path mapping.
-          "${cfg.downloadsDir}:/data"
+          "${cfg.downloadsDir}:${downloadsMount}"
         ];
         environment = {
           PUID = "0";
@@ -91,6 +164,43 @@ in
       modules.services.reverseProxy.proxies.shelfarr = {
         publicPort = cfg.publicPort;
         auth = cfg.proxyAuth;
+      };
+    }
+
+    {
+      systemd.services.shelfarr-provision = {
+        description = "Write Shelfarr indexer and download client connections";
+        after = [ "podman-shelfarr.service" ] ++ optional media.jackett.enable "podman-jackett.service";
+        bindsTo = [ "podman-shelfarr.service" ];
+        wantedBy = [ "podman-shelfarr.service" ];
+        path = [ config.virtualisation.podman.package pkgs.curl pkgs.jq ];
+        serviceConfig = {
+          Type = "oneshot";
+          TimeoutStartSec = "5min";
+          EnvironmentFile = mkIf (cfg.sourcesEnvFile != null) cfg.sourcesEnvFile;
+        };
+        environment = provisionEnv;
+        script = ''
+          # The entrypoint migrates the database before the server listens.
+          until curl -fs -o /dev/null http://127.0.0.1:${toString cfg.publicPort}/up; do
+            sleep 2
+          done
+
+          ${optionalString media.jackett.enable ''
+            JACKETT_API_KEY=$(jq -er .APIKey ${jackettServerConfig})
+            export JACKETT_API_KEY
+          ''}
+
+          # The runner needs the keys the entrypoint generated into storage.
+          podman exec -i \
+            ${concatMapStringsSep " " (v: "-e ${v}") provisionEnvNames} \
+            shelfarr bash -c '
+              source /rails/storage/.encryption_keys
+              SECRET_KEY_BASE=$(cat /rails/storage/.secret_key_base)
+              export SECRET_KEY_BASE
+              exec gosu rails bin/rails runner -
+            ' < ${provisionScript}
+        '';
       };
     }
 

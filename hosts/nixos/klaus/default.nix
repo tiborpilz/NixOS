@@ -122,6 +122,11 @@ with lib;
       sopsFile = ./secrets/secrets.yaml;
     };
 
+    sops.secrets.shelfarrSourcesEnv = {
+      sopsFile = ./secrets/secrets.yaml;
+      restartUnits = [ "shelfarr-provision.service" ];
+    };
+
     sops.secrets.woodpeckerEnv = {
       sopsFile = ./secrets/secrets.yaml;
       owner = "woodpecker";
@@ -425,6 +430,8 @@ with lib;
         shelfarr = {
           enable = true; # book requests & automated acquisition
           proxyAuth = true;
+          sourcesEnvFile = config.sops.secrets.shelfarrSourcesEnv.path;
+          ebooksDir = config.modules.services.media.calibre.ingestDir;
         };
         jackett.enable = true; # indexer for media
         flaresolverr.enable = true;
