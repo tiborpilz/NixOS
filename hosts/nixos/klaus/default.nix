@@ -429,7 +429,11 @@ with lib;
 
         komga.enable = true; # comic reader
         suwayomi.enable = true; # manga chapter downloads, into komga's library
-        calibre.enable = true; # book reader
+        calibre = {
+          enable = true; # book reader
+          uid = config.users.users.samba.uid;
+          gid = config.users.groups.samba.gid;
+        };
 
         # Reading platform over the existing book and comic trees, mounted
         # read-only so calibre and komga stay the owners of those files.

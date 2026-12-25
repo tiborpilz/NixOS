@@ -57,7 +57,7 @@ in
     password = "password";
   };
 
-  users.groups.samba = { };
+  users.groups.samba.gid = 992;
 
   users.users.smbbackup = {
     uid = 1010;

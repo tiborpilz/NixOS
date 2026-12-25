@@ -14,6 +14,24 @@ in
 {
   options.modules.services.media.calibre = {
     enable = mkBoolOpt false;
+
+    ingestDir = mkOption {
+      type = types.str;
+      default = "/data/calibre-web/ingest";
+      description = "Calibre-Web-Automated ingest directory; files placed here are imported into the library and then deleted";
+    };
+
+    uid = mkOption {
+      type = types.int;
+      default = 0;
+      description = "UID Calibre-Web-Automated runs as and assigns to the library, config and ingest directories";
+    };
+
+    gid = mkOption {
+      type = types.int;
+      default = 0;
+      description = "GID Calibre-Web-Automated runs as and assigns to the library, config and ingest directories";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -24,6 +42,7 @@ in
     systemd.services."podman-calibre-web" = ensureDirs pkgs [
       calibreWebConfigDir
       "${mediaDir}/books"
+      cfg.ingestDir
     ];
 
     virtualisation.oci-containers.containers.calibre = {
@@ -44,19 +63,19 @@ in
     };
 
     virtualisation.oci-containers.containers.calibre-web = {
-      image = "lscr.io/linuxserver/calibre-web:latest";
+      image = "docker.io/crocodilestick/calibre-web-automated:v4.0.8";
       ports = [
         "${toString calibreWebPort}:8083"
       ];
       volumes = [
         "${calibreWebConfigDir}:/config"
-        "/data/media/books:/books"
+        "${mediaDir}/books:/calibre-library"
+        "${cfg.ingestDir}:/cwa-book-ingest"
       ];
       environment = {
         "TZ" = "Europe/Berlin";
-        "PUID" = "0";
-        "PGID" = "0";
-        # "DOCKER_MODS" = "linuxserver/mods:universal-calibre";
+        "PUID" = toString cfg.uid;
+        "PGID" = toString cfg.gid;
         "OAUTHLIB_RELAX_TOKEN_SCOPE" = "1";
       };
     };
