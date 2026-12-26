@@ -461,7 +461,7 @@ with lib;
         grimmory.enable = true;
 
         immich = {
-          immich-version = "v3.0.3";
+          immich-version = "v4.0.1";
           enable = true;
         };
 

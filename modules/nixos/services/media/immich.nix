@@ -48,6 +48,7 @@ in
               "${dataDir}/upload:/data"
               # external library must live outside the media location (/data) in v2+
               "${photoDir}:/external/photos"
+              "immich-cache:/cache"
               "/etc/localtime:/etc/localtime:ro"
             ];
             environments = {
